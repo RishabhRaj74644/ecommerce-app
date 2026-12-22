@@ -1,3 +1,5 @@
+import mongoose from 'mongoose'
+
 export const notFound = (req,res,next) => {
     const error = new Error (`Not found route : ${req.originalUrl}`)
     res.status(404)
@@ -38,6 +40,12 @@ export const errorHandler = (err, req, res, next) => {
   if (err.name === 'TokenExpiredError') {
     statusCode = 401
     message    = 'Token expired'
+  }
+
+  // Database not connected
+  if (statusCode === 500 && mongoose.connection.readyState !== 1) {
+    statusCode = 503
+    message    = 'Service temporarily unavailable. Please try again shortly.'
   }
 
   // Production mein stack trace mat dikhao

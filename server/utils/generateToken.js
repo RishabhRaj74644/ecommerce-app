@@ -16,11 +16,24 @@ export const generateRefreshToken = (userId) => {
     )
 }
 
+// Frontend (Vercel) and backend (Render) are different sites, so production
+// needs SameSite=None; Secure for the browser to send the cookie.
+const refreshCookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === 'production'
+    return {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
+    }
+}
+
 export const setRefreshCookie = (res, token) => {
     res.cookie('refreshToken', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 7 * 24 * 60 * 60 * 100,
+        ...refreshCookieOptions(),
+        maxAge: 7 * 24 * 60 * 60 * 1000,
     })
+}
+
+export const clearRefreshCookie = (res) => {
+    res.clearCookie('refreshToken', refreshCookieOptions())
 }

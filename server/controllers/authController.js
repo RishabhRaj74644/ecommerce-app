@@ -1,5 +1,5 @@
 import User from '../models/User.js'
-import {generateAccessToken,generateRefreshToken,setRefreshCookie} from '../utils/generateToken.js'
+import {generateAccessToken,generateRefreshToken,setRefreshCookie,clearRefreshCookie} from '../utils/generateToken.js'
 import jwt from 'jsonwebtoken'
 
 export const register = async (req, res, next) => {
@@ -78,7 +78,7 @@ export const logout = async (req, res, next) => {
                 {refreshToken: ' '}
             )
         }
-        res.clearCookie('refreshToken')
+        clearRefreshCookie(res)
         res.json({message: 'Logout Successfully.!'})
     } catch(error) {
         next(error)

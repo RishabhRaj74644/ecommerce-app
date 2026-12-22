@@ -38,6 +38,10 @@ export const protect = async (req, res, next) => {
         message: 'Token expired — please login again',
       })
     }
+    // Not a token problem (e.g. database down): do not log the user out
+    if (!['JsonWebTokenError', 'NotBeforeError'].includes(error.name)) {
+      return next(error)
+    }
     return res.status(401).json({
       message: 'Not authorized — invalid token',
     })

@@ -30,9 +30,14 @@ api.interceptors.response.use(
       return Promise.reject(error)
     }
 
+    // 401 from login/register means bad credentials, not an expired token
+    const isCredentialRequest =
+      ['/auth/login', '/auth/register'].includes(originalRequest.url)
+
     if (
       error.response?.status === 401 &&
-      !originalRequest._retry
+      !originalRequest._retry &&
+      !isCredentialRequest
     ) {
       originalRequest._retry = true
       try {
